@@ -1,0 +1,31 @@
+/* Flexa: модульный диван. Геометрия условная, размеры модулей в метрах */
+window.Sofa=function(box,opt){opt=opt||{};if(!window.THREE)return null;var T=THREE,r;try{r=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){return null}
+var fb=box.querySelector('.fb');if(fb)fb.remove();var R=matchMedia('(prefers-reduced-motion:reduce)').matches;r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;box.appendChild(r.domElement);r.domElement.setAttribute('aria-label','Объёмная модель дивана, вращается перетаскиванием');r.domElement.setAttribute('role','img');
+var s=new T.Scene(),cam=new T.PerspectiveCamera(27,1,.1,60);s.add(new T.HemisphereLight(0xffffff,0x8a8276,1.5));var k=new T.DirectionalLight(0xfff1dd,3.1);k.position.set(-3.5,6,4);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.radius=7;k.shadow.bias=-.0006;k.shadow.normalBias=.02;['left','bottom'].forEach(function(a){k.shadow.camera[a]=-4.5});['right','top'].forEach(function(a){k.shadow.camera[a]=4.5});s.add(k);var rim=new T.DirectionalLight(0xbfd4ff,1);rim.position.set(4,2.5,-4);s.add(rim);
+var fl=new T.Mesh(new T.PlaneGeometry(40,40),new T.ShadowMaterial({opacity:.3}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;s.add(fl);
+/* ткань: переплетение нитей рисуем в canvas */
+function weave(){var c=document.createElement('canvas');c.width=c.height=256;var x=c.getContext('2d');for(var i=0;i<64;i++)for(var j=0;j<64;j++){var v=(i+j)%2?178:120;v+=Math.random()*62-31;x.fillStyle='rgb('+v+','+v+','+v+')';x.fillRect(i*4,j*4,4,4)}var t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(5,5);return t}
+var wv=weave(),fab=new T.MeshStandardMaterial({color:opt.color||'#6d625c',roughness:.95,bumpMap:wv,bumpScale:1.4}),wood=new T.MeshStandardMaterial({color:'#5a3c28',roughness:.5}),pil=new T.MeshStandardMaterial({color:'#c98a1d',roughness:.95,bumpMap:wv,bumpScale:1.4});
+function soft(w,h,d,b){b=b||.06;var q=Math.min(b*1.3,w/2-b-.001,h/2-b-.001),W=w/2-b,H=h/2-b,p=new T.Shape();p.moveTo(-W+q,-H);p.lineTo(W-q,-H);p.quadraticCurveTo(W,-H,W,-H+q);p.lineTo(W,H-q);p.quadraticCurveTo(W,H,W-q,H);p.lineTo(-W+q,H);p.quadraticCurveTo(-W,H,-W,H-q);p.lineTo(-W,-H+q);p.quadraticCurveTo(-W,-H,-W+q,-H);var g=new T.ExtrudeGeometry(p,{depth:Math.max(.001,d-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:6,curveSegments:8});g.center();return g}
+function m(g,w,h,d,x,y,z,b,mt){var o=new T.Mesh(soft(w,h,d,b),mt||fab);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+function leg(g,x,z){var o=new T.Mesh(new T.CylinderGeometry(.024,.014,.15,12),wood);o.position.set(x,.075,z);o.castShadow=true;g.add(o)}
+/* локально: x вдоль дивана, z к сидящему; модуль занимает x от 0 до w */
+var K={seat:{w:.86,f:function(g){m(g,.85,.2,.96,.43,.25,0,.05);m(g,.84,.19,.8,.43,.42,.09,.075);m(g,.84,.5,.22,.43,.62,-.36,.09).rotation.x=-.14;leg(g,.1,.38);leg(g,.76,.38);leg(g,.1,-.38);leg(g,.76,-.38)}},
+chaise:{w:.94,f:function(g){m(g,.93,.2,1.66,.47,.25,.35,.05);m(g,.92,.19,1.48,.47,.42,.43,.075);m(g,.92,.5,.22,.47,.62,-.36,.09).rotation.x=-.14;leg(g,.1,1.06);leg(g,.84,1.06);leg(g,.1,-.38);leg(g,.84,-.38)}},
+corner:{w:.96,turn:1,f:function(g){m(g,.95,.2,.96,.48,.25,0,.05);m(g,.79,.19,.8,.4,.42,.09,.075);m(g,.95,.5,.22,.48,.62,-.36,.09).rotation.x=-.12;var b=m(g,.22,.5,.74,.84,.62,.11,.09);b.rotation.z=-.1;var p=m(g,.44,.44,.15,.52,.74,-.13,.07,pil);p.rotation.set(-.3,-.55,.1);leg(g,.1,-.38);leg(g,.86,-.38);leg(g,.86,.38)}},
+table:{w:.46,f:function(g){m(g,.45,.3,.9,.23,.3,0,.012,wood);var c=new T.Mesh(new T.CylinderGeometry(.085,.085,.014,36),new T.MeshStandardMaterial({color:'#17181a',roughness:.35}));c.position.set(.23,.457,.16);g.add(c);leg(g,.06,.36);leg(g,.4,.36);leg(g,.06,-.36);leg(g,.4,-.36)}}};
+var G=new T.Group();s.add(G);var A=[],C=new T.Vector3(),tC=new T.Vector3(),dist=6,tD=6,yaw=-.5,pit=.36,vy=0,drag=null,t0=0,auto=opt.auto!==false;
+function arm(end){var g=new T.Group();m(g,.2,.42,.96,.1,.4,0,.08);leg(g,.1,.38);leg(g,.1,-.38);return g}
+function build(L,fresh){while(G.children.length){var o=G.children[0];o.traverse(function(x){if(x.geometry)x.geometry.dispose()});G.remove(o)}A=[];var x=0,z=0,a=0,n=0;
+function put(g,w,isNew){g.position.set(x,0,z);g.rotation.y=a;G.add(g);A.push({g:g,n:isNew?n++:-1});x+=Math.cos(a)*w;z-=Math.sin(a)*w}
+if(L[0]!=='chaise'&&L[0]!=='table')put(arm(),.2,fresh==='all');
+L.forEach(function(q,i){var g=new T.Group(),M=K[q];M.f(g);put(g,M.w,fresh==='all'||fresh===i);if(M.turn){/* после угла ряд идёт на зрителя */x+=-Math.cos(a)*.48+Math.sin(a)*.48;z+=Math.sin(a)*.48+Math.cos(a)*.48;a-=Math.PI/2}});
+var e=L[L.length-1];if(e!=='chaise'&&e!=='table')put(arm(),.2,fresh==='all');
+var b=new T.Box3().setFromObject(G);b.getCenter(tC);tC.y=.36;var z2=b.getSize(new T.Vector3());tD=Math.max(3.9,Math.hypot(z2.x,z2.z)*1.75);if(fresh==='all'){C.copy(tC);dist=tD}t0=performance.now()}
+function size(){var w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}new ResizeObserver(size).observe(box);size();
+var el=r.domElement;el.onpointerdown=function(e){drag=[e.clientX,e.clientY];auto=false;el.setPointerCapture(e.pointerId)};el.onpointermove=function(e){if(!drag)return;vy=(e.clientX-drag[0])*.0075;yaw-=vy;if(e.pointerType==='mouse')pit=Math.min(1.1,Math.max(.12,pit+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY]};el.onpointerup=el.onpointercancel=function(){drag=null};
+var on=false,started=false;new IntersectionObserver(function(e){on=e[0].isIntersecting;if(on&&!started){started=true;t0=performance.now()}},{threshold:.15}).observe(box);
+(function f(n){requestAnimationFrame(f);if(!on)return;n=performance.now();if(!drag){vy*=.94;yaw-=vy;if(auto&&!R)yaw+=.0022}C.lerp(tC,.08);dist+=(tD*(cam.aspect<1?1.45:cam.aspect<1.5?1.12:1)-dist)*.08;
+A.forEach(function(q){if(q.n<0||R){q.g.position.y=0;return}var u=Math.min(1,Math.max(0,(n-t0-q.n*110)/650)),e=1-Math.pow(1-u,4);q.g.position.y=(1-e)*2.4;q.g.visible=u>0;q.g.rotation.x=(1-e)*.35});
+cam.position.set(C.x+Math.sin(yaw)*Math.cos(pit)*dist,C.y+Math.sin(pit)*dist,C.z+Math.cos(yaw)*Math.cos(pit)*dist);cam.lookAt(C);r.render(s,cam)})();
+return{build:build,color:function(c){fab.color.set(c)}}};
