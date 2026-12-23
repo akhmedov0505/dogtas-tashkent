@@ -63,3 +63,8 @@ header nav{position:fixed;inset:70px 0 0;background:var(--ceil);flex-direction:c
 .lab{display:block;height:auto}.lab .cv{height:58vh}.lab aside{padding:26px 18px 40px}.tip{left:18px;bottom:14px}.vis{display:block}.vis .v{height:70vw}.vis .t{padding:34px 18px 50px}form{grid-template-columns:1fr}footer .w{grid-template-columns:1fr;gap:24px}}
 @media(max-width:360px){.col dl div{grid-template-columns:6em minmax(0,1fr)}.col dd{overflow-wrap:anywhere}.nx a{font-size:27px;padding-inline:12px;overflow-wrap:anywhere}.col .pr{font-size:29px}.logo{font-size:21px}header .w{gap:12px}.mb{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js [data-r]{opacity:1;transform:none}*{transition:none!important}@view-transition{navigation:none}}
+/* Media refinements */
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){a:has(>img),button:has(>img){transition:box-shadow .32s ease}a:has(>img):hover,button:has(>img):hover{box-shadow:0 9px 25px #15162215}}
+ .rooms a,.strip a,.gal .card img,.tg4 img,.col .im,.cv .fb{border-radius:22px;overflow:hidden}.tg4 img{aspect-ratio:1.52;object-fit:cover}.pn video{border-radius:42% 42% 0 0 / 25% 25% 0 0}
+.col .im{border-radius:0 0 clamp(54px,9vw,130px) 0}@media(max-width:760px){.col .im{height:76vw}}
